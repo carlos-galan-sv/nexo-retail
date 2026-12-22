@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Carrusel — Nexo Retail</title>
+  <style>
+    :root {
+      --bg: #060a13;
+      --panel: #0d1526;
+      --line: rgba(148, 163, 184, .18);
+      --text: #eaf3fc;
+      --muted: #93a6bf;
+      --cyan: #22d3ee;
+      --teal: #2dd4bf;
+      --amber: #fbbf24;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      width: 1080px; height: 1350px; overflow: hidden;
+      background:
+        radial-gradient(800px 700px at 12% -8%, rgba(34, 211, 238, .18), transparent 62%),
+        radial-gradient(700px 600px at 105% 100%, rgba(99, 102, 241, .14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      position: relative;
+    }
+    body::before {
+      content: ""; position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, .045) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.7), transparent 90%);
+      pointer-events: none;
+    }
+    .slide {
+      position: absolute; inset: 0;
+      padding: 72px 78px;
+      display: flex; flex-direction: column;
+      z-index: 1;
+    }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 13px; font-size: 23px; font-weight: 760; letter-spacing: -.02em; }
+    .mark {
+      width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center;
+      color: var(--cyan); border: 1px solid rgba(34, 211, 238, .32);
+      background: linear-gradient(145deg, rgba(34, 211, 238, .18), rgba(45, 212, 191, .03));
+    }
+    .mark svg { width: 28px; height: 28px; }
+    .badge {
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      letter-spacing: .14em; text-transform: uppercase;
+      color: var(--muted); border: 1px solid var(--line);
+      border-radius: 999px; padding: 9px 12px;
+      background: rgba(13, 21, 38, .6);
+    }
+    .content { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: 20px; }
+    .eyebrow {
+      display: flex; align-items: center; gap: 10px;
+      color: var(--cyan); font-family: var(--mono); font-size: 12px; font-weight: 700;
+      letter-spacing: .17em; text-transform: uppercase; margin-bottom: 22px;
+    }
+    .eyebrow::before { content: ""; width: 30px; height: 1px; background: currentColor; opacity: .7; }
+    h1 { margin: 0; font-size: 108px; line-height: .94; letter-spacing: -.06em; font-weight: 800; max-width: 900px; }
+    h1 .accent {
+      background: linear-gradient(100deg, #67e8f9 0%, #2dd4bf 55%, #a78bfa 110%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { margin: 28px 0 0; max-width: 810px; color: #a9bdd6; font-size: 34px; line-height: 1.4; }
+    .lead strong { color: #eaf8ff; font-weight: 650; }
+    .cover-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 42px; }
+    .pill {
+      font-family: var(--mono); font-size: 12px; color: #a5b6cb;
+      border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px;
+      background: rgba(148, 163, 184, .04);
+    }
+    .foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      border-top: 1px solid var(--line); padding-top: 22px;
+      color: var(--muted); font-family: var(--mono); font-size: 11px;
+    }
+    .foot .num { color: #dff8ff; }
+    .big-number {
+      font-size: 165px; font-weight: 800; line-height: .8; letter-spacing: -.08em;
+      color: transparent; -webkit-text-stroke: 2px rgba(34, 211, 238, .55);
+      margin-bottom: 24px;
+    }
+    h2 { margin: 0; font-size: 78px; line-height: .98; letter-spacing: -.055em; font-weight: 780; max-width: 900px; }
+    h2 .accent { color: var(--cyan); }
+    .body { margin: 28px 0 0; max-width: 830px; color: #a9bdd6; font-size: 32px; line-height: 1.5; }
+    .highlight {
+      margin-top: 38px; border-left: 3px solid var(--cyan);
+      background: rgba(34, 211, 238, .06);
+      border-radius: 0 14px 14px 0;
+      padding: 24px 28px;
+      color: #d7eef8; font-size: 27px; line-height: 1.45;
+      max-width: 880px;
+    }
+    .highlight strong { color: #fff; }
+    .list { display: grid; gap: 16px; margin-top: 34px; max-width: 880px; }
+    .item { display: flex; align-items: flex-start; gap: 16px; }
+    .item .dot {
+      flex: none; width: 34px; height: 34px; border-radius: 9px;
+      display: grid; place-items: center;
+      border: 1px solid rgba(34, 211, 238, .25); background: rgba(34, 211, 238, .08);
+      color: var(--cyan); font-family: var(--mono); font-size: 12px; font-weight: 700;
+      margin-top: 4px;
+    }
+    .item p { margin: 0; color: #b9cbe0; font-size: 28px; line-height: 1.45; }
+    .item strong { color: #f0fbff; }
+    .mini {
+      margin-top: 42px; border: 1px solid var(--line); border-radius: 16px;
+      background: rgba(13, 21, 38, .82); overflow: hidden; max-width: 900px;
+      box-shadow: 0 30px 70px rgba(0,0,0,.35);
+    }
+    .mini-bar { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border-bottom: 1px solid var(--line); background: rgba(17,28,49,.9); }
+    .mini-bar i { width: 8px; height: 8px; border-radius: 50%; background: #334155; }
+    .mini-bar i:nth-child(1) { background: #fb7185; } .mini-bar i:nth-child(2) { background: #fbbf24; } .mini-bar i:nth-child(3) { background: #34d399; }
+    .mini-url { margin-left: 10px; flex: 1; text-align: center; font-family: var(--mono); font-size: 9px; color: #6b7f9b; background: rgba(6,10,19,.55); border-radius: 5px; padding: 4px 8px; }
+    .mini-body { padding: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .mini-kpi { border: 1px solid var(--line); border-radius: 9px; padding: 11px; background: rgba(17,28,49,.55); }
+    .mini-kpi span { display: block; color: var(--muted); font-size: 8px; }
+    .mini-kpi b { display: block; margin-top: 5px; font-size: 22px; letter-spacing: -.03em; }
+    .mini-kpi b em { color: var(--cyan); font-style: normal; font-size: 11px; }
+    .mini-table { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; margin-top: 2px; }
+    .mini-tr { display: grid; grid-template-columns: 1.2fr 1fr 1fr .8fr; gap: 8px; padding: 9px 11px; border-bottom: 1px solid rgba(148,163,184,.08); font-size: 10px; color: #b8c8db; align-items: center; }
+    .mini-tr:last-child { border-bottom: 0; }
+    .mini-tr.head { background: rgba(17,28,49,.7); color: var(--muted); font-family: var(--mono); font-size: 7px; letter-spacing: .08em; text-transform: uppercase; }
+    .mini-badge { width: fit-content; border-radius: 999px; padding: 4px 7px; font-size: 8px; border: 1px solid rgba(52,211,153,.22); background: rgba(52,211,153,.08); color: #6ee7b7; }
+    .mini-badge.warn { border-color: rgba(251,191,36,.25); background: rgba(251,191,36,.09); color: #fcd34d; }
+    .cta-box {
+      margin-top: 42px; border: 1px solid rgba(34, 211, 238, .28);
+      border-radius: 16px; padding: 28px;
+      background: linear-gradient(120deg, rgba(34, 211, 238, .09), rgba(99, 102, 241, .05));
+      max-width: 880px;
+    }
+    .cta-box .small { color: var(--cyan); font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+    .cta-box .big { margin-top: 8px; font-size: 38px; font-weight: 750; letter-spacing: -.035em; line-height: 1.15; }
+    .cta-box p { margin: 10px 0 0; color: #b9cbe0; font-size: 24px; line-height: 1.45; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+      <path d="M12 2.6 21 7.5v9L12 21.4 3 16.5v-9L12 2.6Z"/><path d="M3.3 7.7 12 12.4l8.7-4.7M12 12.4v8.7"/>
+    </symbol>
+  </svg>
+
+  <!-- Slide 1: portada -->
+  <section class="slide" data-slide="1">
+    <div class="top">
+      <div class="brand"><span class="mark"><svg><use href="#i-cube"/></svg></span> Nexo Retail</div>
+      <span class="badge">Caso de estudio · Full-stack</span>
+    </div>
+    <div class="content">
+      <div class="eyebrow">Mi primer sistema completo</div>
+      <h1>5 lecciones que me llevo de <span class="accent">mi primer sistema.</span></h1>
+      <p class="lead">Un portal de monitoreo retail multi-país, construido con <strong>Node.js, Express y Oracle</strong>.</p>
+      <div class="cover-meta">
+        <span class="pill">Caso anonimizado</span>
+        <span class="pill">Demo con datos ficticios</span>
+        <span class="pill">Ventas · Inventario · Colas</span>
+      </div>
+    </div>
+    <div class="foot"><span>Nexo Retail · Caso de estudio</span><span class="num">01 / 06</span></div>
+  </section>
+
+  <!-- Slide 2 -->
+  <section class="slide hidden" data-slide="2">
+    <div class="top">
+      <div class="brand"><span class="mark"><svg><use href="#i-cube"/></svg></span> Nexo Retail</div>
+      <span class="badge">Lección 01</span>
+    </div>
+    <div class="content">
+      <div class="big-number">01</div>
+      <h2>El cuello de botella no era la <span class="accent">pantalla.</span></h2>
+      <p class="body">Era el plan de ejecución. Una consulta que parecía rápida en una tabla pequeña se volvía lenta en producción.</p>
+      <div class="highlight">Entender el índice correcto y reescribir con <strong>ROW_NUMBER()</strong> cambió más el resultado que cualquier ajuste visual.</div>
+    </div>
+    <div class="foot"><span>Nexo Retail · Caso de estudio</span><span class="num">02 / 06</span></div>
+  </section>
+
+  <!-- Slide 3 -->
+  <section class="slide hidden" data-slide="3">
+    <div class="top">
+      <div class="brand"><span class="mark"><svg><use href="#i-cube"/></svg></span> Nexo Retail</div>
+      <span class="badge">Lección 02</span>
+    </div>
+    <div class="content">
+      <div class="big-number">02</div>
+      <h2>Los permisos se diseñan en el <span class="accent">backend.</span></h2>
+      <p class="body">Ocultar un botón no es seguridad. El servidor tiene que validar el país, el rol y las tiendas en cada petición.</p>
+      <div class="list">
+        <div class="item"><span class="dot">✓</span><p><strong>País:</strong> la conexión Oracle la elige el servidor, no el navegador.</p></div>
+        <div class="item"><span class="dot">✓</span><p><strong>Tienda:</strong> cada consulta se filtra por el alcance del usuario.</p></div>
+        <div class="item"><span class="dot">✓</span><p><strong>Rol:</strong> el backend rechaza cualquier combinación no permitida.</p></div>
+      </div>
+    </div>
+    <div class="foot"><span>Nexo Retail · Caso de estudio</span><span class="num">03 / 06</span></div>
+  </section>
+
+  <!-- Slide 4 -->
+  <section class="slide hidden" data-slide="4">
+    <div class="top">
+      <div class="brand"><span class="mark"><svg><use href="#i-cube"/></svg></span> Nexo Retail</div>
+      <span class="badge">Lección 03</span>
+    </div>
+    <div class="content">
+      <div class="big-number">03</div>
+      <h2>La seguridad es un sistema, no un <span class="accent">checkbox.</span></h2>
+      <p class="body">Sesión, CSRF, rate limit, CSP y auditoría se diseñan juntos. Agregarlos al final deja huecos entre capas.</p>
+      <div class="list">
+        <div class="item"><span class="dot">01</span><p>Cookie <strong>HttpOnly</strong> + SameSite=Strict y JWT fuera del alcance de JavaScript.</p></div>
+        <div class="item"><span class="dot">02</span><p><strong>CSRF</strong> de doble envío y tokens revocables al cambiar la contraseña.</p></div>
+        <div class="item"><span class="dot">03</span><p><strong>Rate limit</strong> por IP y usuario, CSP estricta y auditoría sin secretos.</p></div>
+      </div>
+    </div>
+    <div class="foot"><span>Nexo Retail · Caso de estudio</span><span class="num">04 / 06</span></div>
+  </section>
+
+  <!-- Slide 5 -->
+  <section class="slide hidden" data-slide="5">
+    <div class="top">
+      <div class="brand"><span class="mark"><svg><use href="#i-cube"/></svg></span> Nexo Retail</div>
+      <span class="badge">Lección 04</span>
+    </div>
+    <div class="content">
+      <div class="big-number">04</div>
+      <h2>Exportar también es parte del <span class="accent">producto.</span></h2>
+      <p class="body">Un CSV mal armado puede romper una fórmula en Excel. El saneamiento y los encabezados legibles importan.</p>
+      <div class="highlight">El Excel se genera en el navegador con una implementación propia de <strong>.xlsx</strong> (ZIP/XML), sin CDN ni dependencias externas.</div>
+      <div class="mini">
+        <div class="mini-bar"><i></i><i></i><i></i><span class="mini-url">nexo-retail.demo / ventas</span></div>
+        <div class="mini-body">
+          <div class="mini-kpi"><span>Tiendas</span><b>6</b></div>
+          <div class="mini-kpi"><span>Sin ventas</span><b>1</b></div>
+          <div class="mini-kpi"><span>En cola</span><b>51</b></div>
+          <div class="mini-table">
+            <div class="mini-tr head"><span>Tienda</span><span>Documento</span><span>Cajas</span><span>Estado</span></div>
+            <div class="mini-tr"><span>Sucursal Centro</span><span>—</span><span>—</span><span class="mini-badge warn">Revisar</span></div>
+            <div class="mini-tr"><span>Sucursal Norte</span><span>—</span><span>—</span><span class="mini-badge">Operativa</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span>Nexo Retail · Caso de estudio</span><span class="num">05 / 06</span></div>
+  </section>
+
+  <!-- Slide 6 -->
+  <section class="slide hidden" data-slide="6">
+    <div class="top">
+      <div class="brand"><span class="mark"><svg><use href="#i-cube"/></svg></span> Nexo Retail</div>
+      <span class="badge">Lección 05</span>
+    </div>
+    <div class="content">
+      <div class="big-number">05</div>
+      <h2>Documentar es <span class="accent">construir.</span></h2>
+      <p class="body">Un README con configuración, diagnóstico de Oracle legacy y hardening convierte el código en algo que otra persona puede operar.</p>
+      <div class="cta-box">
+        <div class="small">Demo interactiva</div>
+        <div class="big">Míralo en acción.</div>
+        <p>Caso anonimizado. Datos ficticios. Link al portafolio en el primer comentario.</p>
+      </div>
+    </div>
+    <div class="foot"><span>Nexo Retail · Caso de estudio</span><span class="num">06 / 06</span></div>
+  </section>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const slide = params.get("slide") || "1";
+    document.querySelectorAll("[data-slide]").forEach((node) => {
+      node.classList.toggle("hidden", node.dataset.slide !== slide);
+    });
+  </script>
+</body>
+</html>

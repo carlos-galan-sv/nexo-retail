@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>OG — Nexo Retail</title>
+  <style>
+    :root {
+      --bg: #060a13;
+      --panel: #0d1526;
+      --panel-2: #111c31;
+      --line: rgba(148, 163, 184, .16);
+      --text: #e6edf7;
+      --muted: #8ea0bb;
+      --cyan: #22d3ee;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      width: 1200px; height: 630px; overflow: hidden;
+      background:
+        radial-gradient(700px 460px at 6% -12%, rgba(34, 211, 238, .17), transparent 65%),
+        radial-gradient(680px 420px at 104% 8%, rgba(99, 102, 241, .14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      position: relative;
+    }
+    body::before {
+      content: ""; position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, .045) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.65), transparent 80%);
+      pointer-events: none;
+    }
+    .frame {
+      position: relative; z-index: 1;
+      height: 100%; padding: 56px 64px 46px;
+      display: flex; flex-direction: column;
+    }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 750; letter-spacing: -.02em; }
+    .mark {
+      width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+      color: var(--cyan); border: 1px solid rgba(34, 211, 238, .32);
+      background: linear-gradient(145deg, rgba(34, 211, 238, .18), rgba(45, 212, 191, .03));
+    }
+    .mark svg { width: 25px; height: 25px; }
+    .demo-pill {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 10px; font-family: var(--mono); color: var(--muted);
+      border: 1px solid var(--line); border-radius: 999px; padding: 7px 10px;
+      background: rgba(13, 21, 38, .55);
+    }
+    .demo-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+    .main { display: grid; grid-template-columns: 1.04fr .96fr; gap: 48px; align-items: center; flex: 1; }
+    .eyebrow {
+      display: flex; align-items: center; gap: 9px;
+      color: var(--cyan); font-family: var(--mono); font-size: 11px; font-weight: 700;
+      letter-spacing: .16em; text-transform: uppercase; margin-bottom: 18px;
+    }
+    .eyebrow::before { content: ""; width: 25px; height: 1px; background: currentColor; opacity: .65; }
+    h1 {
+      margin: 0; font-size: 64px; line-height: .98; letter-spacing: -.055em; font-weight: 780;
+      max-width: 610px;
+    }
+    h1 .accent {
+      background: linear-gradient(100deg, #67e8f9 0%, #2dd4bf 58%, #a78bfa 110%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead {
+      margin: 20px 0 0; max-width: 545px;
+      color: #a9b8cc; font-size: 17px; line-height: 1.55;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 24px; }
+    .chip {
+      color: #a5b6cb; font-family: var(--mono); font-size: 10.5px;
+      border: 1px solid var(--line); border-radius: 999px; padding: 6px 9px;
+      background: rgba(148, 163, 184, .04);
+    }
+    .foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      border-top: 1px solid var(--line); padding-top: 16px;
+      color: var(--muted-2, #64748b); font-size: 11.5px;
+    }
+    .foot strong { color: #cbd8e8; font-weight: 650; }
+    .foot .meta { color: var(--muted); font-family: var(--mono); font-size: 9.5px; }
+
+    /* Mini dashboard */
+    .mini-wrap { position: relative; }
+    .mini {
+      border: 1px solid rgba(148, 163, 184, .22); border-radius: 14px;
+      background: #0a1120; overflow: hidden; box-shadow: 0 34px 70px rgba(0,0,0,.5);
+      transform: rotate(-1.2deg);
+    }
+    .mini-bar { display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-bottom: 1px solid var(--line); background: rgba(17,28,49,.85); }
+    .mini-bar i { width: 7px; height: 7px; border-radius: 50%; background: #334155; }
+    .mini-bar i:nth-child(1) { background: #fb7185; } .mini-bar i:nth-child(2) { background: #fbbf24; } .mini-bar i:nth-child(3) { background: #34d399; }
+    .mini-url { margin-left: 7px; flex: 1; text-align: center; font-family: var(--mono); font-size: 8px; color: #6b7f9b; background: rgba(6,10,19,.55); border-radius: 4px; padding: 3px 6px; }
+    .mini-body { padding: 13px; }
+    .mini-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mini-title { font-size: 12px; font-weight: 700; color: #e8f5ff; }
+    .mini-live { display: flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 7.5px; color: var(--muted); }
+    .mini-live .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+    .mini-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .mini-kpi { border: 1px solid var(--line); border-radius: 7px; background: rgba(17,28,49,.6); padding: 8px; }
+    .mini-kpi span { display: block; color: var(--muted-2, #64748b); font-size: 7px; }
+    .mini-kpi b { display: block; margin-top: 4px; font-size: 17px; letter-spacing: -.03em; }
+    .mini-kpi b em { color: var(--cyan); font-style: normal; font-size: 9px; }
+    .mini-tabs { display: flex; gap: 4px; margin-top: 10px; }
+    .mini-tab { font-size: 7.5px; color: var(--muted); border: 1px solid transparent; border-radius: 5px; padding: 4px 7px; }
+    .mini-tab.on { color: #dffaff; border-color: rgba(34,211,238,.25); background: rgba(34,211,238,.08); }
+    .mini-table { margin-top: 9px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+    .mini-tr { display: grid; grid-template-columns: 1.15fr .9fr .9fr .62fr; gap: 6px; align-items: center; padding: 7px 8px; border-bottom: 1px solid rgba(148,163,184,.08); font-size: 8px; color: #b8c8db; }
+    .mini-tr:last-child { border-bottom: 0; }
+    .mini-tr.head { background: rgba(17,28,49,.7); color: var(--muted-2, #64748b); font-family: var(--mono); font-size: 6.5px; letter-spacing: .08em; text-transform: uppercase; }
+    .mini-tr .muted { color: var(--muted-2, #64748b); font-family: var(--mono); font-size: 7px; }
+    .mini-badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 5px; font-size: 6.5px; border: 1px solid rgba(52,211,153,.22); background: rgba(52,211,153,.08); color: #6ee7b7; width: fit-content; }
+    .mini-badge.warn { border-color: rgba(251,191,36,.25); background: rgba(251,191,36,.09); color: #fcd34d; }
+    .mini-float {
+      position: absolute; right: -12px; bottom: -18px;
+      display: flex; align-items: center; gap: 7px;
+      border: 1px solid rgba(148,163,184,.22); border-radius: 8px;
+      background: rgba(13,21,38,.95); padding: 9px 11px;
+      font-size: 9px; color: #c8d5e8; box-shadow: 0 16px 36px rgba(0,0,0,.4);
+    }
+    .mini-float b { color: #eafcff; }
+    .mini-float .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+            <path d="M12 2.6 21 7.5v9L12 21.4 3 16.5v-9L12 2.6Z"/><path d="M3.3 7.7 12 12.4l8.7-4.7M12 12.4v8.7"/>
+          </svg>
+        </span>
+        Nexo Retail
+      </div>
+      <span class="demo-pill"><span class="dot"></span> Caso de estudio · Demo con datos ficticios</span>
+    </div>
+
+    <div class="main">
+      <div>
+        <div class="eyebrow">Desarrollo full-stack</div>
+        <h1>Monitoreo retail multi-país, <span class="accent">en un solo panel.</span></h1>
+        <p class="lead">Ventas, inventario y colas de integración sobre servidores Oracle. Permisos por país y tienda, exportaciones y actualización automática.</p>
+        <div class="chips">
+          <span class="chip">Node.js</span>
+          <span class="chip">Express</span>
+          <span class="chip">Oracle</span>
+          <span class="chip">JWT</span>
+          <span class="chip">Seguridad en capas</span>
+        </div>
+      </div>
+
+      <div class="mini-wrap">
+        <div class="mini">
+          <div class="mini-bar"><i></i><i></i><i></i><span class="mini-url">nexo-retail.demo / ventas</span></div>
+          <div class="mini-body">
+            <div class="mini-head">
+              <span class="mini-title">Monitoreo de Ventas</span>
+              <span class="mini-live"><span class="dot"></span> Chile y Perú</span>
+            </div>
+            <div class="mini-kpis">
+              <div class="mini-kpi"><span>Tiendas</span><b>6</b></div>
+              <div class="mini-kpi"><span>Sin ventas</span><b>1</b></div>
+              <div class="mini-kpi"><span>En cola</span><b>51</b></div>
+            </div>
+            <div class="mini-tabs">
+              <span class="mini-tab on">Ventas</span>
+              <span class="mini-tab">Colas Consumo</span>
+              <span class="mini-tab">Colas Producer</span>
+              <span class="mini-tab">Inventario</span>
+            </div>
+            <div class="mini-table">
+              <div class="mini-tr head"><span>Tienda</span><span>Documento</span><span>Cajas</span><span>Estado</span></div>
+              <div class="mini-tr"><span>Sucursal Centro</span><span class="muted">T101-4821</span><span class="muted">✓ ✓ — ✓</span><span class="mini-badge warn">Revisar</span></div>
+              <div class="mini-tr"><span>Sucursal Norte</span><span class="muted">T102-1934</span><span class="muted">✓ ✓ ✓ ✓</span><span class="mini-badge">Operativa</span></div>
+              <div class="mini-tr"><span>Sucursal Costanera</span><span class="muted">T103-7765</span><span class="muted">✓ — — ✓</span><span class="mini-badge warn">Revisar</span></div>
+              <div class="mini-tr"><span>Sucursal San Isidro</span><span class="muted">—</span><span class="muted">—</span><span class="mini-badge warn">Sin ventas</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="mini-float"><span class="dot"></span> <b>4 países</b> · servidores Oracle</div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span><strong>Caso de estudio</strong> · Proyecto full-stack</span>
+      <span class="meta">ANONIMIZADO · DEMO CON DATOS FICTICIOS</span>
+    </div>
+  </div>
+</body>
+</html>

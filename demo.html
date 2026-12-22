@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo — Nexo Retail | Caso de estudio</title>
+  <meta name="description" content="Demo interactiva con datos ficticios de un portal de monitoreo retail multi-país.">
+  <meta name="robots" content="noindex">
+  <style>
+    :root {
+      --bg: #060a13;
+      --bg-soft: #0a1120;
+      --panel: #0d1526;
+      --panel-2: #111c31;
+      --line: #1e2b45;
+      --line-soft: rgba(148, 163, 184, .13);
+      --text: #e6edf7;
+      --muted: #8ea0bb;
+      --muted-2: #64748b;
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, .12);
+      --teal: #2dd4bf;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --radius: 16px;
+      --shadow: 0 24px 60px rgba(2, 6, 23, .55);
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: var(--text);
+      font-family: var(--font);
+      background:
+        radial-gradient(900px 520px at 8% -10%, rgba(34, 211, 238, .13), transparent 60%),
+        radial-gradient(800px 480px at 100% 0%, rgba(99, 102, 241, .10), transparent 55%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    ::selection { background: rgba(34, 211, 238, .28); }
+
+    .icon { width: 18px; height: 18px; flex: none; }
+    .icon-sm { width: 14px; height: 14px; flex: none; }
+    .mono { font-family: var(--mono); }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* ---------- Top bar (menú similar al sistema real) ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid var(--line);
+      background: rgba(13, 21, 38, .96);
+      backdrop-filter: blur(14px);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 13px 22px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: linear-gradient(145deg, rgba(34, 211, 238, .18), rgba(45, 212, 191, .04));
+      border: 1px solid rgba(34, 211, 238, .28);
+      color: var(--cyan);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .brand-name { font-weight: 750; font-size: 17px; letter-spacing: -.02em; white-space: nowrap; }
+    .demo-badge {
+      font-family: var(--mono); font-size: 9px; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--amber); background: rgba(251, 191, 36, .1);
+      border: 1px solid rgba(251, 191, 36, .28);
+      border-radius: 999px; padding: 4px 7px; line-height: 1;
+      white-space: nowrap;
+    }
+    .menu-group {
+      margin-left: auto;
+      display: flex; align-items: center; justify-content: flex-end;
+      gap: 4px; flex-wrap: wrap;
+    }
+    .menu-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 12.5px; font-weight: 550;
+      padding: 7px 9px; border-radius: 8px;
+      transition: background .18s ease, color .18s ease;
+      white-space: nowrap;
+    }
+    .menu-btn:hover { color: var(--text); background: rgba(148, 163, 184, .07); }
+    .menu-btn .icon-sm { width: 15px; height: 15px; }
+    .menu-btn.logout:hover { color: #fda4af; }
+    .country-wrap { position: relative; }
+    .country-wrap .menu-btn { border: 1px solid var(--line-soft); background: rgba(6, 10, 19, .35); }
+    .country-wrap .menu-btn[aria-expanded="true"] {
+      color: var(--text); border-color: rgba(34, 211, 238, .3); background: rgba(34, 211, 238, .08);
+    }
+    .country-wrap .chevron { transition: transform .18s ease; opacity: .75; }
+    .country-wrap .menu-btn[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+    .flag-stack { display: inline-flex; align-items: center; gap: 2px; }
+    .flag-stack img,
+    .country-option img { width: 20px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
+    .country-menu {
+      position: absolute; right: 0; top: calc(100% + 8px);
+      width: 232px; padding: 6px;
+      background: #0d1728; border: 1px solid var(--line);
+      border-radius: 12px; box-shadow: 0 20px 50px rgba(2, 6, 23, .65);
+      z-index: 60;
+    }
+    .country-option {
+      width: 100%; display: flex; align-items: center; gap: 9px;
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 12.5px; text-align: left;
+      padding: 9px 10px; border-radius: 8px;
+    }
+    .country-option:hover { color: var(--text); background: rgba(148, 163, 184, .07); }
+    .country-option[aria-checked="true"] { color: var(--text); background: rgba(34, 211, 238, .08); }
+    .country-option .flags { display: inline-flex; gap: 2px; }
+    .country-option .check { margin-left: auto; color: var(--cyan); opacity: 0; }
+    .country-option[aria-checked="true"] .check { opacity: 1; }
+    .user-pill {
+      font-family: var(--mono); font-size: 10px; color: #a5f3fc;
+      background: rgba(34, 211, 238, .07);
+      border: 1px solid rgba(34, 211, 238, .18);
+      border-radius: 999px; padding: 5px 9px; white-space: nowrap;
+    }
+    [hidden] { display: none !important; }
+
+    /* ---------- Layout ---------- */
+    .wrap { flex: 1 0 auto; width: 100%; max-width: 1280px; margin: 0 auto; padding: 18px 22px 36px; }
+    .banner {
+      max-width: 1280px;
+      margin: 16px auto 0;
+      padding: 0 22px;
+    }
+    .banner-inner {
+      display: flex; align-items: flex-start; gap: 11px;
+      border: 1px solid rgba(34, 211, 238, .2);
+      background: linear-gradient(100deg, rgba(34, 211, 238, .09), rgba(99, 102, 241, .06));
+      color: #b9d7e7;
+      border-radius: 13px;
+      padding: 11px 14px;
+      font-size: 12.5px; line-height: 1.55;
+    }
+    .banner-inner .icon-sm { margin-top: 2px; color: var(--cyan); }
+    .banner-inner strong { color: #e5f8fc; font-weight: 700; }
+    .banner-inner a { color: var(--cyan); font-weight: 650; }
+    .banner-inner a:hover { text-decoration: underline; }
+
+    .page-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap;
+      margin: 30px 0 20px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      letter-spacing: .16em; text-transform: uppercase; color: var(--cyan);
+      margin-bottom: 8px;
+    }
+    .eyebrow::before { content: ""; width: 18px; height: 1px; background: currentColor; opacity: .7; }
+    h1 { margin: 0; font-size: clamp(25px, 3vw, 34px); letter-spacing: -.035em; line-height: 1.1; }
+    .page-sub { margin: 7px 0 0; color: var(--muted); font-size: 13.5px; }
+    .page-sub strong { color: #c8d5e8; font-weight: 650; }
+    .head-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .live {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--muted); font-size: 11.5px; font-family: var(--mono);
+      padding: 0 4px;
+    }
+    .pulse {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, .55);
+      animation: pulse 2.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .5); }
+      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border-radius: 9px; border: 1px solid var(--line);
+      background: var(--panel-2); color: #dbe7f6;
+      font-size: 12px; font-weight: 650; padding: 8px 11px;
+      transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+    }
+    .btn:hover { border-color: #2d4266; background: #16233b; color: #fff; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: linear-gradient(180deg, #1cc8e3, #0ea5bd);
+      border-color: rgba(34, 211, 238, .55); color: #03131a;
+      box-shadow: 0 8px 24px rgba(34, 211, 238, .16);
+    }
+    .btn-primary:hover { background: linear-gradient(180deg, #35d8ef, #12b3cc); color: #03131a; border-color: #67e8f9; }
+    .btn[aria-pressed="false"] { color: var(--muted); }
+    .btn .icon { width: 15px; height: 15px; }
+    .spin { animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- KPIs ---------- */
+    .kpis {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px; margin-bottom: 16px;
+    }
+    .kpi {
+      position: relative; overflow: hidden;
+      border: 1px solid var(--line-soft); border-radius: 14px;
+      background: linear-gradient(160deg, rgba(17, 28, 49, .86), rgba(13, 21, 38, .7));
+      padding: 14px 15px 13px;
+    }
+    .kpi::after {
+      content: ""; position: absolute; right: -22px; top: -30px;
+      width: 86px; height: 86px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 211, 238, .10), transparent 68%);
+      pointer-events: none;
+    }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-label { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .01em; }
+    .kpi-icon { color: var(--cyan); opacity: .8; }
+    .kpi-value { margin-top: 7px; font-size: 25px; font-weight: 750; letter-spacing: -.035em; line-height: 1; }
+    .kpi-note { margin-top: 6px; color: var(--muted-2); font-size: 10.5px; }
+    .kpi-note.warn { color: var(--amber); }
+    .kpi-note.muted { color: var(--muted-2); }
+
+    /* ---------- Navegación y tabs ---------- */
+    .nav-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tabs {
+      display: flex; gap: 3px; flex-wrap: wrap;
+      padding: 4px;
+      background: rgba(17, 28, 49, .8);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .tab {
+      display: inline-flex; align-items: center; gap: 7px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--muted); font-size: 12.5px; font-weight: 650;
+      padding: 8px 12px; border-radius: 8px;
+      transition: color .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .tab .icon { width: 15px; height: 15px; opacity: .9; }
+    .tab:hover { color: #e8f2ff; background: rgba(148, 163, 184, .06); }
+    .tab[aria-selected="true"] {
+      color: #cffafe;
+      background: rgba(34, 211, 238, .14);
+      border-color: rgba(34, 211, 238, .4);
+    }
+    .tab .lock { color: var(--amber); opacity: .8; }
+
+    /* ---------- Panel ---------- */
+    .panel {
+      border: 1px solid var(--line-soft);
+      background: linear-gradient(180deg, rgba(13, 21, 38, .92), rgba(10, 17, 32, .92));
+      border-radius: var(--radius);
+      box-shadow: 0 18px 50px rgba(2, 6, 23, .28);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .panel-head h2 { margin: 0; font-size: 15px; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
+    .panel-head h2 .icon { color: var(--cyan); }
+    .panel-head p { margin: 5px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; max-width: 65ch; }
+    .panel-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search {
+      display: flex; align-items: center; gap: 7px;
+      border: 1px solid var(--line); border-radius: 9px;
+      background: rgba(6, 10, 19, .65);
+      padding: 0 10px; height: 34px; min-width: 210px;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .search:focus-within { border-color: rgba(34, 211, 238, .55); box-shadow: 0 0 0 3px rgba(34, 211, 238, .08); }
+    .search .icon { width: 14px; height: 14px; color: var(--muted-2); }
+    .search input {
+      width: 100%; border: 0; outline: 0; background: transparent;
+      color: var(--text); font-size: 12px; padding: 0;
+    }
+    .search input::placeholder { color: #5b6b84; }
+
+    .context {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--line-soft);
+      background: rgba(6, 10, 19, .32);
+      color: var(--muted); font-size: 11.5px;
+    }
+    .context:empty { display: none; }
+    .context strong { color: #d7e2f1; font-weight: 650; }
+    .context .sep { width: 1px; height: 14px; background: var(--line); }
+    .context label { display: inline-flex; align-items: center; gap: 7px; }
+    .select {
+      appearance: none;
+      border: 1px solid var(--line); border-radius: 8px;
+      background: var(--panel-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238ea0bb' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+      color: var(--text); font-size: 11.5px; padding: 7px 30px 7px 10px;
+      outline: none;
+    }
+    .select:focus { border-color: rgba(34, 211, 238, .55); }
+    .mini-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line-soft); border-radius: 999px;
+      padding: 4px 8px; font-size: 10.5px; color: var(--muted);
+      background: rgba(148, 163, 184, .04);
+    }
+    .mini-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .mini-chip.warn .dot { background: var(--amber); }
+    .mini-chip.danger .dot { background: var(--rose); }
+
+    /* ---------- Tables ---------- */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead th {
+      text-align: left; color: var(--muted-2);
+      font-size: 9.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+      padding: 10px 14px; white-space: nowrap;
+      border-bottom: 1px solid var(--line-soft);
+      background: rgba(17, 28, 49, .55);
+    }
+    tbody td {
+      padding: 10px 14px; border-bottom: 1px solid rgba(148, 163, 184, .075);
+      color: #c7d4e6; vertical-align: middle; white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr { transition: background .14s ease; }
+    tbody tr:hover { background: rgba(34, 211, 238, .035); }
+    td .strong { color: #eef6ff; font-weight: 650; }
+    td .sub { display: block; margin-top: 2px; color: var(--muted-2); font-size: 10.5px; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    th.num { text-align: right; }
+    .store-no { font-family: var(--mono); color: var(--muted); font-size: 11px; }
+    .doc { font-family: var(--mono); font-size: 11px; color: #b8c9de; }
+    .last { color: var(--muted); font-size: 11px; }
+
+    .boxes { display: inline-flex; align-items: center; gap: 3px; }
+    .box {
+      width: 21px; height: 21px; border-radius: 5px;
+      display: inline-grid; place-items: center;
+      font-family: var(--mono); font-size: 8.5px; font-weight: 700;
+      border: 1px solid rgba(52, 211, 153, .28);
+      background: rgba(52, 211, 153, .09); color: #6ee7b7;
+    }
+    .box.no {
+      border-color: rgba(251, 191, 36, .38);
+      background: rgba(251, 191, 36, .10); color: var(--amber);
+    }
+    .box.bo { width: 27px; color: #a5b4fc; border-color: rgba(129, 140, 248, .3); background: rgba(129, 140, 248, .08); }
+    .box.bo.no { color: var(--amber); border-color: rgba(251, 191, 36, .38); background: rgba(251, 191, 36, .10); }
+
+    .status {
+      display: inline-flex; align-items: center; gap: 6px;
+      border-radius: 999px; padding: 4px 8px;
+      font-size: 10px; font-weight: 650; line-height: 1;
+      border: 1px solid transparent;
+    }
+    .status::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .status.ok { color: #6ee7b7; background: rgba(52, 211, 153, .08); border-color: rgba(52, 211, 153, .2); }
+    .status.warn { color: #fcd34d; background: rgba(251, 191, 36, .08); border-color: rgba(251, 191, 36, .22); }
+    .status.danger { color: #fda4af; background: rgba(251, 113, 133, .08); border-color: rgba(251, 113, 133, .22); }
+    .status.muted { color: var(--muted); background: rgba(148, 163, 184, .06); border-color: var(--line-soft); }
+
+    .notice {
+      display: flex; align-items: flex-start; gap: 8px;
+      margin: 12px 18px; padding: 10px 12px;
+      border-radius: 9px; font-size: 11.5px; line-height: 1.55;
+      color: #fcd34d;
+      background: rgba(251, 191, 36, .065);
+      border: 1px solid rgba(251, 191, 36, .2);
+    }
+    .notice .icon-sm { margin-top: 2px; }
+
+    .table-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--line-soft);
+      color: var(--muted-2); font-size: 10.5px;
+    }
+    .pager { display: flex; align-items: center; gap: 5px; }
+    .pager button {
+      width: 27px; height: 27px; display: grid; place-items: center;
+      border: 1px solid var(--line); background: var(--panel-2); color: var(--muted);
+      border-radius: 7px;
+    }
+    .pager button:hover:not(:disabled) { color: var(--text); border-color: #2d4266; }
+    .pager button:disabled { opacity: .35; cursor: not-allowed; }
+    .pager .page-label { padding: 0 4px; font-family: var(--mono); }
+
+    /* ---------- Queue summary ---------- */
+    .queue-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 16px 18px; }
+    .queue-card {
+      border: 1px solid var(--line-soft); border-radius: 11px;
+      background: rgba(17, 28, 49, .48); padding: 12px 13px;
+    }
+    .queue-card .q-label { color: var(--muted); font-size: 10.5px; }
+    .queue-card .q-value { margin-top: 5px; font-size: 21px; font-weight: 750; letter-spacing: -.03em; }
+    .queue-card .q-foot { color: var(--muted-2); font-size: 10px; margin-top: 3px; }
+
+    .group-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+    .group-chip {
+      font-family: var(--mono); font-size: 9.5px; color: #a5f3fc;
+      border: 1px solid rgba(34, 211, 238, .18);
+      background: rgba(34, 211, 238, .06);
+      border-radius: 999px; padding: 3px 7px;
+    }
+
+    /* ---------- Empty state ---------- */
+    .empty {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 54px 24px 58px;
+    }
+    .empty-icon {
+      width: 46px; height: 46px; border-radius: 13px;
+      display: grid; place-items: center;
+      border: 1px solid var(--line); background: var(--panel-2); color: var(--muted);
+      margin-bottom: 13px;
+    }
+    .empty h3 { margin: 0 0 6px; font-size: 15px; }
+    .empty p { margin: 0 0 16px; color: var(--muted); font-size: 12px; max-width: 44ch; line-height: 1.6; }
+
+    .demo-note {
+      display: flex; align-items: flex-start; gap: 8px;
+      color: var(--muted-2); font-size: 10.5px; line-height: 1.65;
+      margin: 14px 2px 0;
+    }
+    .demo-note .icon-sm { margin-top: 2px; color: var(--muted-2); }
+    .demo-note strong { color: #9fb0c7; }
+
+    footer {
+      border-top: 1px solid var(--line-soft);
+      background: rgba(6, 10, 19, .5);
+    }
+    .footer-inner {
+      max-width: 1280px; margin: 0 auto; padding: 20px 22px 26px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+      color: var(--muted-2); font-size: 11px;
+    }
+    .footer-inner a { color: var(--muted); }
+    .footer-inner a:hover { color: var(--cyan); }
+
+    /* ---------- Toast ---------- */
+    #toast {
+      position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 16px);
+      z-index: 60;
+      max-width: min(92vw, 560px);
+      border: 1px solid rgba(34, 211, 238, .28);
+      background: rgba(13, 21, 38, .97);
+      color: #dff8ff; font-size: 12px;
+      border-radius: 10px; padding: 10px 14px;
+      box-shadow: var(--shadow);
+      opacity: 0; pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1000px) {
+      .topbar-inner { flex-wrap: wrap; }
+      .menu-group { width: 100%; margin-left: 0; }
+      .nav-row { align-items: flex-start; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding-left: 14px; padding-right: 14px; }
+      .topbar-inner { padding: 10px 14px; gap: 10px; }
+      .menu-group { justify-content: space-between; }
+      .menu-btn { padding: 7px 6px; }
+      #password-btn, .user-pill { display: none; }
+      .country-menu { left: 0; right: auto; }
+      .nav-row { gap: 10px; }
+      .nav-actions { width: 100%; }
+      .nav-actions .btn { flex: 1; }
+      .tabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; width: 100%; }
+      .tabs::-webkit-scrollbar { display: none; }
+      .tab { white-space: nowrap; }
+      .panel-head { padding: 14px; }
+      .search { min-width: 100%; }
+      .panel-tools { width: 100%; }
+      .panel-tools .btn { flex: 1; }
+      .queue-grid { grid-template-columns: 1fr; }
+      .boxes { gap: 2px; }
+      .box { width: 19px; height: 19px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+      <path d="M12 2.6 21 7.5v9L12 21.4 3 16.5v-9L12 2.6Z"/><path d="M3.3 7.7 12 12.4l8.7-4.7M12 12.4v8.7"/>
+    </symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/>
+    </symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 4h16v16H4z"/><path d="M4 13h4l2 3h4l2-3h4"/>
+    </symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/>
+    </symbol>
+    <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/>
+    </symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+    </symbol>
+    <symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9 5 3h14l2 6"/><path d="M3 9h18v11H3z"/><path d="M9 20v-6h6v6"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M9 5v14M15 5v14"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m7 4 13 8-13 8V4Z"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5M11 18l-6-6 6-6"/>
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14M13 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m15 18-6-6 6-6"/>
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 18 6-6-6-6"/>
+    </symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m5 12 4 4L19 6"/>
+    </symbol>
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.8 12.2 8-8M16 4l4 4M13 7l3 3"/>
+    </symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>
+    </symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-cube"/></svg></span>
+        <span class="brand-name">Nexo Retail</span>
+        <span class="demo-badge">Demo</span>
+      </div>
+
+      <div class="menu-group">
+        <div class="country-wrap">
+          <button type="button" class="menu-btn" id="country-btn" aria-haspopup="menu" aria-expanded="false" title="Cambiar de país">
+            <span class="flag-stack" id="country-btn-flags"><img src="assets/flags/cl.svg" alt=""><img src="assets/flags/pe.svg" alt=""></span>
+            <span id="country-btn-label">Chile y Perú</span>
+            <svg class="icon-sm chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div class="country-menu" id="country-menu" role="menu" aria-label="Seleccionar país" hidden>
+            <button type="button" class="country-option" data-country="ar" role="menuitemradio" aria-checked="false">
+              <img src="assets/flags/ar.svg" alt="">
+              <span>Argentina</span>
+              <svg class="icon-sm check" aria-hidden="true"><use href="#i-check"/></svg>
+            </button>
+            <button type="button" class="country-option" data-country="clpe" role="menuitemradio" aria-checked="true">
+              <span class="flags"><img src="assets/flags/cl.svg" alt=""><img src="assets/flags/pe.svg" alt=""></span>
+              <span>Chile y Perú</span>
+              <svg class="icon-sm check" aria-hidden="true"><use href="#i-check"/></svg>
+            </button>
+            <button type="button" class="country-option" data-country="mx" role="menuitemradio" aria-checked="false">
+              <img src="assets/flags/mx.svg" alt="">
+              <span>México</span>
+              <svg class="icon-sm check" aria-hidden="true"><use href="#i-check"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="button" class="menu-btn" id="users-shortcut" hidden>
+          <svg class="icon-sm" aria-hidden="true"><use href="#i-users"/></svg>
+          <span>Usuarios</span>
+        </button>
+        <button type="button" class="menu-btn" id="password-btn">
+          <svg class="icon-sm" aria-hidden="true"><use href="#i-key"/></svg>
+          <span>Contraseña</span>
+        </button>
+        <span class="user-pill" title="Usuario de demostración">admin.demo · Administrador</span>
+        <a class="menu-btn logout" href="index.html" title="Volver al caso de estudio">
+          <svg class="icon-sm" aria-hidden="true"><use href="#i-logout"/></svg>
+          <span>Salir</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="nav-row">
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Módulos">
+        <button type="button" class="tab" data-view="sales" role="tab" aria-selected="true">
+          <svg class="icon"><use href="#i-chart"/></svg> Ventas
+        </button>
+        <button type="button" class="tab" data-view="consumo" role="tab" aria-selected="false">
+          <svg class="icon"><use href="#i-inbox"/></svg> Colas Consumo
+        </button>
+        <button type="button" class="tab" data-view="producer" role="tab" aria-selected="false">
+          <svg class="icon"><use href="#i-send"/></svg> Colas Producer
+        </button>
+        <button type="button" class="tab" data-view="inventory" role="tab" aria-selected="false">
+          <svg class="icon"><use href="#i-box"/></svg> Inventario
+        </button>
+        <button type="button" class="tab" data-view="users" role="tab" aria-selected="false">
+          <svg class="icon"><use href="#i-users"/></svg> Usuarios y grupos
+        </button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-primary" id="refresh-btn">
+          <svg class="icon"><use href="#i-refresh"/></svg>
+          Actualizar
+        </button>
+        <button type="button" class="btn" id="auto-btn" aria-pressed="true">
+          <svg class="icon" id="auto-icon"><use href="#i-pause"/></svg>
+          <span id="auto-label">Auto: 60 s</span>
+        </button>
+      </div>
+    </div>
+
+    <section class="panel" aria-live="polite">
+      <div class="panel-head">
+        <div>
+          <h2 id="view-title"><svg class="icon"><use href="#i-chart"/></svg> <span>Monitoreo de ventas</span></h2>
+          <p id="view-subtitle">Última venta, documentos y estado de cierre de cajas por tienda.</p>
+        </div>
+        <div class="panel-tools">
+          <label class="search" for="search-input">
+            <svg class="icon"><use href="#i-search"/></svg>
+            <input type="search" id="search-input" placeholder="Filtrar por tienda o documento…" autocomplete="off">
+            <span class="sr-only">Buscar</span>
+          </label>
+          <button type="button" class="btn" id="export-btn">
+            <svg class="icon"><use href="#i-download"/></svg>
+            CSV
+          </button>
+        </div>
+      </div>
+      <div class="context" id="context"></div>
+      <div id="view-content"></div>
+    </section>
+
+    <p class="demo-note">
+      <svg class="icon-sm"><use href="#i-info"/></svg>
+      <span><strong>Nexo Retail es un nombre ficticio.</strong> Las tiendas, documentos, UPC, usuarios y cantidades fueron generados para esta demostración. La aplicación real usa autenticación, permisos por país y tienda, consultas de solo lectura y registro de auditoría.</span>
+    </p>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>Demo de portafolio · Sin conexión a bases de datos · © <span id="year">2026</span></span>
+      <span><a href="index.html">Volver al caso de estudio</a> · <a href="demo.html">Reiniciar demo</a></span>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    /* ------------------------------------------------------------------
+       Datos ficticios de la demo. Ningún valor proviene de un cliente.
+    ------------------------------------------------------------------ */
+
+    const PRODUCTS = [
+      { upc: "7501000000011", name: "Camiseta training", base: 48 },
+      { upc: "7501000000028", name: "Short running", base: 36 },
+      { upc: "7501000000035", name: "Zapatilla trail", base: 24 },
+      { upc: "7501000000042", name: "Medias deportivas", base: 120 },
+      { upc: "7501000000059", name: "Mochila urbana", base: 18 },
+      { upc: "7501000000066", name: "Gorra ligera", base: 42 },
+      { upc: "7501000000073", name: "Polera hoodie", base: 30 },
+      { upc: "7501000000080", name: "Leggings training", base: 54 },
+      { upc: "7501000000097", name: "Botella 750 ml", base: 66 },
+      { upc: "7501000000103", name: "Cinturón running", base: 28 }
+    ];
+
+    const STORES = {
+      clpe: [
+        { id: "101", name: "Sucursal Centro", factor: 1.0 },
+        { id: "102", name: "Sucursal Norte", factor: 0.8 },
+        { id: "103", name: "Sucursal Costanera", factor: 1.2 },
+        { id: "104", name: "Sucursal Apoquindo", factor: 0.9 },
+        { id: "105", name: "Sucursal Miraflores", factor: 1.1 },
+        { id: "106", name: "Sucursal San Isidro", factor: 0.7 }
+      ],
+      mx: [
+        { id: "201", name: "Sucursal Reforma", factor: 1.1 },
+        { id: "202", name: "Sucursal Polanco", factor: 0.95 },
+        { id: "203", name: "Sucursal Coyoacán", factor: 0.85 },
+        { id: "204", name: "Sucursal Monterrey", factor: 1.15 },
+        { id: "205", name: "Sucursal Guadalajara", factor: 0.75 }
+      ],
+      ar: [
+        { id: "301", name: "Sucursal Palermo", factor: 1.1 },
+        { id: "302", name: "Sucursal Belgrano", factor: 0.9 },
+        { id: "303", name: "Sucursal Rosario", factor: 0.8 },
+        { id: "304", name: "Sucursal Córdoba", factor: 1.0 },
+        { id: "305", name: "Sucursal Mendoza", factor: 0.7 }
+      ]
+    };
+
+    // boxes: true = cierre registrado, false = caja sin cierre.
+    const SALES = {
+      clpe: [
+        { store: "101", name: "Sucursal Centro", doc: "T101-0004821", poa: "T101-0004821", last: "Hoy · 12:42", boxes: [true, true, false, true, true, true, false, true], bo: true },
+        { store: "102", name: "Sucursal Norte", doc: "T102-0001934", poa: "T102-0001934", last: "Hoy · 12:38", boxes: [true, true, true, true, true, true, true, true], bo: true },
+        { store: "103", name: "Sucursal Costanera", doc: "T103-0007765", poa: "T103-0007765", last: "Hoy · 12:51", boxes: [true, true, true, false, false, true, true, true], bo: true },
+        { store: "104", name: "Sucursal Apoquindo", doc: "T104-0002210", poa: "T104-0002210", last: "Hoy · 12:29", boxes: [true, true, true, true, true, true, true, true], bo: true },
+        { store: "105", name: "Sucursal Miraflores", doc: "T105-0009083", poa: "T105-0009083", last: "Hoy · 12:47", boxes: [true, true, true, true, true, true, true, true], bo: true },
+        { store: "106", name: "Sucursal San Isidro", doc: "—", poa: "—", last: "Sin ventas", boxes: null, bo: null }
+      ],
+      mx: [
+        { store: "201", name: "Sucursal Reforma", doc: "M201-0008812", tracking: "TRK-8842", last: "Hoy · 13:05" },
+        { store: "202", name: "Sucursal Polanco", doc: "M202-0006620", tracking: "TRK-7719", last: "Hoy · 13:01" },
+        { store: "203", name: "Sucursal Coyoacán", doc: "M203-0004471", tracking: "TRK-6904", last: "Hoy · 12:58" },
+        { store: "204", name: "Sucursal Monterrey", doc: "M204-0009120", tracking: "TRK-9021", last: "Hoy · 13:07" },
+        { store: "205", name: "Sucursal Guadalajara", doc: "—", tracking: "—", last: "Sin ventas" }
+      ],
+      ar: []
+    };
+
+    const QUEUES = {
+      clpe: {
+        consumo: [
+          { name: "INVENTORY.SYNC", messages: 4, last: "hace 2 min" },
+          { name: "ITEM.MASTER", messages: 12, last: "hace 9 min" },
+          { name: "PRICE.CHANGE", messages: 7, last: "hace 4 min" },
+          { name: "STORE.SALES", messages: 1, last: "hace 1 min" }
+        ],
+        producer: [
+          { name: "SALES.EXPORT", messages: 3, last: "hace 1 min" },
+          { name: "INVENTORY.SYNC", messages: 18, last: "hace 14 min" },
+          { name: "PO.APPROVAL", messages: 6, last: "hace 6 min" }
+        ]
+      },
+      mx: {
+        consumo: [
+          { name: "INVENTORY.SYNC", messages: 9, last: "hace 3 min" },
+          { name: "ITEM.MASTER", messages: 5, last: "hace 7 min" },
+          { name: "PRICE.CHANGE", messages: 21, last: "hace 22 min" },
+          { name: "STORE.SALES", messages: 0, last: "hace 1 min" }
+        ],
+        producer: [
+          { name: "SALES.EXPORT", messages: 2, last: "hace 2 min" },
+          { name: "INVENTORY.SYNC", messages: 7, last: "hace 8 min" },
+          { name: "PO.APPROVAL", messages: 4, last: "hace 5 min" }
+        ]
+      },
+      ar: {
+        consumo: [
+          { name: "INVENTORY.SYNC", messages: 3, last: "hace 3 min" },
+          { name: "ITEM.MASTER", messages: 8, last: "hace 12 min" },
+          { name: "PRICE.CHANGE", messages: 2, last: "hace 5 min" },
+          { name: "STORE.SALES", messages: 0, last: "hace 2 min" }
+        ],
+        producer: [
+          { name: "SALES.EXPORT", messages: 1, last: "hace 1 min" },
+          { name: "INVENTORY.SYNC", messages: 15, last: "hace 16 min" },
+          { name: "PO.APPROVAL", messages: 5, last: "hace 4 min" }
+        ]
+      }
+    };
+
+    const USERS_MX = [
+      { user: "mlopez", name: "Mariana López", store: "Sucursal Reforma", groups: ["TIENDA_REFORMA", "CONSULTA"] },
+      { user: "jgarcia", name: "Jorge García", store: "Sucursal Polanco", groups: ["TIENDA_POLANCO"] },
+      { user: "aparedes", name: "Ana Paredes", store: "Sucursal Coyoacán", groups: ["TIENDA_COYOACAN", "INVENTARIO"] },
+      { user: "rmartinez", name: "Raúl Martínez", store: "Sucursal Monterrey", groups: ["TIENDA_MONTERREY"] },
+      { user: "lcastillo", name: "Lucía Castillo", store: "Sucursal Guadalajara", groups: ["TIENDA_GDL", "CONSULTA"] },
+      { user: "dflores", name: "Diego Flores", store: "Corporativo", groups: ["ADMIN_MX"] }
+    ];
+
+    const COUNTRIES = {
+      ar: { label: "Argentina", server: "Servidores Oracle · AR", hasSales: false, hasUsers: false },
+      clpe: { label: "Chile y Perú", server: "Servidores Oracle · CL/PE", hasSales: true, hasUsers: false },
+      mx: { label: "México", server: "Servidores Oracle · MX", hasSales: true, hasUsers: true }
+    };
+
+    const VIEWS = {
+      sales: {
+        title: "Monitoreo de Ventas",
+        icon: "i-chart",
+        subtitle: "Última venta, documentos y estado de cierre de cajas por tienda.",
+        search: "Filtrar por tienda o documento…"
+      },
+      consumo: {
+        title: "Colas de Consumo",
+        icon: "i-inbox",
+        subtitle: "Mensajes pendientes en las colas globales de consumo.",
+        search: "Filtrar por nombre de cola…"
+      },
+      producer: {
+        title: "Colas de Producer",
+        icon: "i-send",
+        subtitle: "Mensajes pendientes en las colas globales de producer.",
+        search: "Filtrar por nombre de cola…"
+      },
+      inventory: {
+        title: "Inventario por tienda",
+        icon: "i-box",
+        subtitle: "Unidades disponibles y detalle por UPC para la tienda seleccionada.",
+        search: "Buscar por UPC o producto…"
+      },
+      users: {
+        title: "Usuarios y grupos",
+        icon: "i-users",
+        subtitle: "Empleados de tienda, usuario asignado y grupos de acceso.",
+        search: "Buscar por usuario, nombre o tienda…"
+      }
+    };
+
+    /* ------------------------------------------------------------------
+       Estado y utilidades
+    ------------------------------------------------------------------ */
+
+    const state = {
+      country: "clpe",
+      view: "sales",
+      query: "",
+      inventoryStore: null,
+      page: 1,
+      pageSize: 6,
+      autoRefresh: true,
+      lastUpdate: Date.now()
+    };
+
+    let autoTimer = null;
+    let tickTimer = null;
+    let toastTimer = null;
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+    const number = new Intl.NumberFormat("es-CL");
+    const byCountry = () => COUNTRIES[state.country];
+    const stores = () => STORES[state.country];
+    const queuesFor = (kind) => QUEUES[state.country][kind];
+
+    // El sistema real oculta módulos según el país: Ventas no aplica en
+    // Argentina y Usuarios y grupos solo está disponible en México.
+    function availableViews() {
+      return Object.keys(VIEWS).filter((view) => {
+        if (view === "sales") return byCountry().hasSales;
+        if (view === "users") return byCountry().hasUsers;
+        return true;
+      });
+    }
+
+    function flagsMarkup(country) {
+      if (country === "clpe") {
+        return `<span class="flags"><img src="assets/flags/cl.svg" alt=""><img src="assets/flags/pe.svg" alt=""></span>`;
+      }
+      const flag = country === "mx" ? "mx" : "ar";
+      return `<img src="assets/flags/${flag}.svg" alt="">`;
+    }
+
+    function icon(id, cls = "icon") {
+      return `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function statusFor(messages) {
+      if (messages >= 20) return { label: "Alto", cls: "danger" };
+      if (messages >= 10) return { label: "Revisar", cls: "warn" };
+      if (messages === 0) return { label: "Al día", cls: "ok" };
+      return { label: "Normal", cls: "ok" };
+    }
+
+    function inventoryFor(store) {
+      return PRODUCTS.map((product, index) => {
+        const offset = ((Number(store.id) + index * 7) % 9) - 4;
+        const qty = Math.max(0, Math.round(product.base * store.factor) + offset);
+        return { upc: product.upc, name: product.name, qty };
+      });
+    }
+
+    function countryStore() {
+      if (!stores().some((store) => store.id === state.inventoryStore)) {
+        state.inventoryStore = stores()[0].id;
+      }
+      return stores().find((store) => store.id === state.inventoryStore);
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    function markUpdated() {
+      state.lastUpdate = Date.now();
+      renderUpdated();
+      const stamp = new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      showToast(`Datos actualizados (simulación) · ${stamp}`);
+    }
+
+    function renderUpdated() {
+      const elapsed = Math.max(0, Math.floor((Date.now() - state.lastUpdate) / 1000));
+      const target = $("#updated");
+      if (!target) return;
+      target.textContent = elapsed < 5 ? `${Math.max(1, elapsed)} s` : `${elapsed} s`;
+    }
+
+    /* ------------------------------------------------------------------
+       Render: tabs y cabecera
+    ------------------------------------------------------------------ */
+
+    function renderHeader() {
+      const view = VIEWS[state.view];
+      const available = availableViews();
+      $("#view-title").innerHTML = `${icon(view.icon)} <span>${view.title}</span>`;
+      $("#view-subtitle").textContent = view.subtitle;
+      $("#search-input").placeholder = view.search;
+      $("#search-input").value = state.query;
+
+      $$("#tabs .tab").forEach((tab) => {
+        tab.hidden = !available.includes(tab.dataset.view);
+        tab.setAttribute("aria-selected", String(tab.dataset.view === state.view));
+      });
+
+      $("#country-btn-label").textContent = byCountry().label;
+      $("#country-btn-flags").innerHTML = flagsMarkup(state.country);
+      $("#users-shortcut").hidden = !byCountry().hasUsers;
+
+      $$(".country-option").forEach((button) => {
+        button.setAttribute("aria-checked", String(button.dataset.country === state.country));
+      });
+    }
+
+    /* ------------------------------------------------------------------
+       Render: Ventas
+    ------------------------------------------------------------------ */
+
+    function renderSales() {
+      const country = byCountry();
+      if (!country.hasSales) {
+        return `
+          <div class="empty">
+            <span class="empty-icon">${icon("i-lock")}</span>
+            <h3>Panel de ventas no disponible en Argentina</h3>
+            <p>Esta operación no utiliza el monitoreo de ventas. Su acceso se limita a Inventario y a las colas globales.</p>
+            <button type="button" class="btn btn-primary" data-action="go-inventory">
+              ${icon("i-box")} Ir a Inventario
+            </button>
+          </div>
+        `;
+      }
+
+      const query = state.query.trim().toLowerCase();
+      const rows = SALES[state.country].filter((row) => {
+        if (!query) return true;
+        return [row.store, row.name, row.doc, row.poa, row.tracking, row.last]
+          .filter(Boolean).join(" ").toLowerCase().includes(query);
+      });
+
+      if (!rows.length) {
+        return emptySearch("No hay tiendas que coincidan con la búsqueda.");
+      }
+
+      if (state.country === "mx") {
+        return `
+          <div class="notice">
+            ${icon("i-info", "icon-sm")}
+            <span>En México el panel muestra el último documento por tienda, su tracking y la fecha/hora de la venta.</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">Último documento de venta por tienda en México</caption>
+              <thead>
+                <tr>
+                  <th style="width:44px">No.</th>
+                  <th>Tienda</th>
+                  <th>Documento</th>
+                  <th>Tracking</th>
+                  <th>Última venta</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((row, index) => {
+                  const noSales = row.last === "Sin ventas";
+                  return `
+                    <tr>
+                      <td class="store-no">${String(index + 1).padStart(2, "0")}</td>
+                      <td>
+                        <span class="store-no">${row.store}</span>
+                        <span class="strong">${row.name}</span>
+                      </td>
+                      <td class="doc">${row.doc}</td>
+                      <td class="doc">${row.tracking}</td>
+                      <td class="last">${row.last}</td>
+                      <td>${noSales
+                        ? '<span class="status warn">Sin ventas</span>'
+                        : '<span class="status ok">Con ventas</span>'}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <span>${rows.length} tiendas · vista México</span>
+            <span class="mini-chip"><span class="dot"></span> Consulta simulada</span>
+          </div>
+        `;
+      }
+
+      const noSalesCount = rows.filter((row) => row.last === "Sin ventas").length;
+      return `
+        <div class="notice">
+          ${icon("i-alert", "icon-sm")}
+          <span><strong>No</strong> en una caja indica que no registró su cierre. ${noSalesCount > 0 ? `${noSalesCount} tienda${noSalesCount === 1 ? "" : "s"} sin ventas hoy.` : "Todas las tiendas registran ventas hoy."}</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Ventas y estado de cajas por tienda</caption>
+            <thead>
+              <tr>
+                <th>Tienda</th>
+                <th>Documento</th>
+                <th>Doc. POA</th>
+                <th>Última venta</th>
+                <th>Cajas 1–8</th>
+                <th>BO</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((row) => {
+                const noSales = row.last === "Sin ventas";
+                const openBoxes = row.boxes ? row.boxes.filter((closed) => !closed).length : 0;
+                const status = noSales
+                  ? '<span class="status warn">Sin ventas</span>'
+                  : openBoxes > 0
+                    ? '<span class="status danger">Cierre pendiente</span>'
+                    : '<span class="status ok">Operativa</span>';
+                const boxes = row.boxes
+                  ? `<div class="boxes">${row.boxes.map((closed, index) => `
+                      <span class="box ${closed ? "" : "no"}" title="Caja ${index + 1}: ${closed ? "cierre registrado" : "sin cierre"}">${closed ? "✓" : "No"}</span>
+                    `).join("")}</div>`
+                  : '<span class="status muted">—</span>';
+                const bo = row.bo === null || row.bo === undefined
+                  ? '<span class="status muted">—</span>'
+                  : `<span class="box bo ${row.bo ? "" : "no"}" title="Back office: ${row.bo ? "cierre registrado" : "sin cierre"}">BO</span>`;
+                return `
+                  <tr>
+                    <td>
+                      <span class="store-no">${row.store}</span>
+                      <span class="strong">${row.name}</span>
+                    </td>
+                    <td class="doc">${row.doc}</td>
+                    <td class="doc">${row.poa}</td>
+                    <td class="last">${row.last}</td>
+                    <td>${boxes}</td>
+                    <td>${bo}</td>
+                    <td>${status}</td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span>${rows.length} tiendas · ${rows.filter((row) => row.boxes && row.boxes.some((closed) => !closed)).length} con cierre pendiente</span>
+          <span class="mini-chip"><span class="dot"></span> Actualización automática</span>
+        </div>
+      `;
+    }
+
+    /* ------------------------------------------------------------------
+       Render: Colas
+    ------------------------------------------------------------------ */
+
+    function renderQueue(kind) {
+      const query = state.query.trim().toLowerCase();
+      const rows = queuesFor(kind).filter((row) => row.name.toLowerCase().includes(query));
+      const total = rows.reduce((sum, row) => sum + row.messages, 0);
+      const active = rows.filter((row) => row.messages > 0).length;
+      const critical = rows.filter((row) => row.messages >= 20).length;
+
+      return `
+        <div class="queue-grid">
+          <article class="queue-card">
+            <div class="q-label">Mensajes pendientes</div>
+            <div class="q-value">${number.format(total)}</div>
+            <div class="q-foot">${kind === "consumo" ? "Colas de consumo" : "Colas de producer"}</div>
+          </article>
+          <article class="queue-card">
+            <div class="q-label">Colas activas</div>
+            <div class="q-value">${number.format(active)} / ${number.format(rows.length)}</div>
+            <div class="q-foot">Con mensajes pendientes</div>
+          </article>
+          <article class="queue-card">
+            <div class="q-label">Estado global</div>
+            <div class="q-value" style="font-size:16px;padding-top:4px">${critical ? '<span class="status danger">Atención</span>' : total >= 10 ? '<span class="status warn">Revisar</span>' : '<span class="status ok">Estable</span>'}</div>
+            <div class="q-foot">${critical ? `${critical} cola${critical === 1 ? "" : "s"} sobre 20 mensajes` : "Sin alertas críticas"}</div>
+          </article>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Mensajes en colas de ${kind}</caption>
+            <thead>
+              <tr>
+                <th>Cola</th>
+                <th class="num">Mensajes</th>
+                <th>Último movimiento</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((row) => {
+                const status = statusFor(row.messages);
+                return `
+                  <tr>
+                    <td class="doc" style="color:#c7d4e6">${escapeHtml(row.name)}</td>
+                    <td class="num strong">${number.format(row.messages)}</td>
+                    <td class="last">${row.last}</td>
+                    <td><span class="status ${status.cls}">${status.label}</span></td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span>${rows.length} colas · vista global del país</span>
+          <span class="mini-chip ${critical ? "danger" : ""}"><span class="dot"></span> ${critical ? "Revisión sugerida" : "Monitoreo continuo"}</span>
+        </div>
+      `;
+    }
+
+    /* ------------------------------------------------------------------
+       Render: Inventario
+    ------------------------------------------------------------------ */
+
+    function renderInventoryContext() {
+      const store = countryStore();
+      return `
+        <label>
+          Tienda
+          <select class="select" id="inventory-store">
+            ${stores().map((option) => `
+              <option value="${option.id}" ${option.id === store.id ? "selected" : ""}>${option.id} · ${option.name}</option>
+            `).join("")}
+          </select>
+        </label>
+        <span class="sep"></span>
+        <span class="mini-chip"><span class="dot"></span> Consulta simulada</span>
+      `;
+    }
+
+    function renderInventory() {
+      const store = countryStore();
+      const rows = inventoryFor(store);
+      const query = state.query.trim().toLowerCase();
+      const filtered = rows.filter((row) => `${row.upc} ${row.name}`.toLowerCase().includes(query));
+      const totalUnits = rows.reduce((sum, row) => sum + row.qty, 0);
+      const pages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
+      state.page = Math.min(state.page, pages);
+      const start = (state.page - 1) * state.pageSize;
+      const visible = filtered.slice(start, start + state.pageSize);
+
+      return `
+        <div class="queue-grid">
+          <article class="queue-card">
+            <div class="q-label">Total de unidades</div>
+            <div class="q-value">${number.format(totalUnits)}</div>
+            <div class="q-foot">${store.id} · ${store.name}</div>
+          </article>
+          <article class="queue-card">
+            <div class="q-label">SKU con stock</div>
+            <div class="q-value">${rows.filter((row) => row.qty > 0).length} / ${rows.length}</div>
+            <div class="q-foot">Detalle por UPC</div>
+          </article>
+          <article class="queue-card">
+            <div class="q-label">Resultado</div>
+            <div class="q-value">${filtered.length}</div>
+            <div class="q-foot">${query ? "Filas que coinciden" : "Filas en la tienda"}</div>
+          </article>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Inventario por UPC de la tienda seleccionada</caption>
+            <thead>
+              <tr>
+                <th>UPC</th>
+                <th>Producto</th>
+                <th class="num">Cantidad</th>
+                <th>Disponibilidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${visible.length ? visible.map((row) => `
+                <tr>
+                  <td class="doc">${row.upc}</td>
+                  <td class="strong">${escapeHtml(row.name)}</td>
+                  <td class="num strong">${number.format(row.qty)}</td>
+                  <td>${row.qty === 0
+                    ? '<span class="status danger">Sin stock</span>'
+                    : row.qty < 20
+                      ? '<span class="status warn">Stock bajo</span>'
+                      : '<span class="status ok">Disponible</span>'}</td>
+                </tr>
+              `).join("") : `<tr><td colspan="4">${emptySearch("No hay UPC que coincidan con la búsqueda.", true)}</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span>Mostrando ${filtered.length ? start + 1 : 0}–${Math.min(start + state.pageSize, filtered.length)} de ${filtered.length} UPC</span>
+          <div class="pager">
+            <button type="button" data-page="prev" aria-label="Página anterior" ${state.page === 1 ? "disabled" : ""}>${icon("i-chevron-left", "icon-sm")}</button>
+            <span class="page-label">${state.page} / ${pages}</span>
+            <button type="button" data-page="next" aria-label="Página siguiente" ${state.page === pages ? "disabled" : ""}>${icon("i-chevron-right", "icon-sm")}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ------------------------------------------------------------------
+       Render: Usuarios
+    ------------------------------------------------------------------ */
+
+    function renderUsers() {
+      if (!byCountry().hasUsers) {
+        return `
+          <div class="empty">
+            <span class="empty-icon">${icon("i-lock")}</span>
+            <h3>Módulo disponible solo para México</h3>
+            <p>El listado de empleados y grupos se habilita únicamente en la operación de México, con datos filtrados por tienda.</p>
+            <button type="button" class="btn btn-primary" data-action="go-mexico">
+              ${icon("i-users")} Explorar México
+            </button>
+          </div>
+        `;
+      }
+
+      const query = state.query.trim().toLowerCase();
+      const rows = USERS_MX.filter((row) => {
+        return `${row.user} ${row.name} ${row.store} ${row.groups.join(" ")}`.toLowerCase().includes(query);
+      });
+
+      if (!rows.length) return emptySearch("No hay usuarios que coincidan con la búsqueda.");
+
+      return `
+        <div class="notice">
+          ${icon("i-info", "icon-sm")}
+          <span>Vista de administración: empleados activos, tienda base y grupos asignados. Los permisos se validan también en el servidor.</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Usuarios y grupos de México</caption>
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Nombre</th>
+                <th>Tienda</th>
+                <th>Grupos</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((row) => `
+                <tr>
+                  <td class="doc">${row.user}</td>
+                  <td class="strong">${escapeHtml(row.name)}</td>
+                  <td>${escapeHtml(row.store)}</td>
+                  <td><div class="group-chips">${row.groups.map((group) => `<span class="group-chip">${escapeHtml(group)}</span>`).join("")}</div></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span>${rows.length} empleados · datos ficticios</span>
+          <span class="mini-chip"><span class="dot"></span> Solo México</span>
+        </div>
+      `;
+    }
+
+    function emptySearch(message, inline = false) {
+      const content = `
+        <div class="empty" style="padding:${inline ? "26px 18px" : "46px 24px"}">
+          <span class="empty-icon">${icon("i-search")}</span>
+          <h3>Sin resultados</h3>
+          <p>${message}</p>
+          <button type="button" class="btn" data-action="clear-search">Limpiar búsqueda</button>
+        </div>
+      `;
+      return content;
+    }
+
+    /* ------------------------------------------------------------------
+       Render principal
+    ------------------------------------------------------------------ */
+
+    function renderContext() {
+      if (state.view === "inventory") {
+        $("#context").innerHTML = renderInventoryContext();
+      } else if (state.view === "sales" && byCountry().hasSales) {
+        $("#context").innerHTML = `
+          <span>Última transacción del día por tienda</span>
+          <span class="sep"></span>
+          <span class="mini-chip"><span class="dot"></span> ${byCountry().server}</span>
+        `;
+      } else if (state.view === "consumo" || state.view === "producer") {
+        $("#context").innerHTML = `
+          <span>Vista global de ${byCountry().label}</span>
+          <span class="sep"></span>
+          <span class="mini-chip"><span class="dot"></span> ${byCountry().server}</span>
+        `;
+      } else {
+        $("#context").innerHTML = "";
+      }
+    }
+
+    function renderView() {
+      renderHeader();
+      renderContext();
+      const target = $("#view-content");
+
+      if (state.view === "sales") target.innerHTML = renderSales();
+      else if (state.view === "consumo") target.innerHTML = renderQueue("consumo");
+      else if (state.view === "producer") target.innerHTML = renderQueue("producer");
+      else if (state.view === "inventory") target.innerHTML = renderInventory();
+      else if (state.view === "users") target.innerHTML = renderUsers();
+    }
+
+    function renderAll() {
+      renderView();
+    }
+
+    /* ------------------------------------------------------------------
+       Exportación CSV
+    ------------------------------------------------------------------ */
+
+    function csvCell(value) {
+      let text = String(value ?? "");
+      // Neutraliza fórmulas si el archivo se abre en Excel/Sheets.
+      if (/^[=+\-@]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+
+    function exportCsv() {
+      let headers = [];
+      let rows = [];
+      const country = byCountry();
+
+      if (state.view === "sales") {
+        if (!country.hasSales) {
+          showToast("El panel de ventas no aplica en Argentina.");
+          return;
+        }
+        if (state.country === "mx") {
+          headers = ["No.", "Tienda", "Nombre", "Documento", "Tracking", "Última venta"];
+          rows = SALES.mx.map((row, index) => [index + 1, row.store, row.name, row.doc, row.tracking, row.last]);
+        } else {
+          headers = ["Tienda", "Nombre", "Documento", "Doc. POA", "Última venta", "Cajas sin cierre", "BO", "Estado"];
+          rows = SALES[state.country].map((row) => {
+            const open = row.boxes ? row.boxes.map((closed, i) => closed ? "" : `Caja ${i + 1}`).filter(Boolean).join(" | ") : "Sin ventas";
+            return [row.store, row.name, row.doc, row.poa, row.last, open, row.bo === null ? "—" : row.bo ? "Cerrado" : "Sin cierre", row.last === "Sin ventas" ? "Sin ventas" : open ? "Cierre pendiente" : "Operativa"];
+          });
+        }
+      } else if (state.view === "consumo" || state.view === "producer") {
+        headers = ["Cola", "Mensajes", "Último movimiento", "Estado"];
+        rows = queuesFor(state.view).map((row) => [row.name, row.messages, row.last, statusFor(row.messages).label]);
+      } else if (state.view === "inventory") {
+        const store = countryStore();
+        headers = ["Tienda", "UPC", "Producto", "Cantidad"];
+        rows = inventoryFor(store).map((row) => [store.id, row.upc, row.name, row.qty]);
+      } else if (state.view === "users") {
+        if (!country.hasUsers) {
+          showToast("El módulo de usuarios está disponible solo para México.");
+          return;
+        }
+        headers = ["Usuario", "Nombre", "Tienda", "Grupos"];
+        rows = USERS_MX.map((row) => [row.user, row.name, row.store, row.groups.join(" | ")]);
+      }
+
+      const csv = "\uFEFF" + [headers, ...rows].map((row) => row.map(csvCell).join(";")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `nexo-retail-demo-${state.view}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast("CSV generado con datos ficticios.");
+    }
+
+    /* ------------------------------------------------------------------
+       Interacción
+    ------------------------------------------------------------------ */
+
+    function closeCountryMenu() {
+      $("#country-menu").hidden = true;
+      $("#country-btn").setAttribute("aria-expanded", "false");
+    }
+
+    function setCountry(country) {
+      if (!COUNTRIES[country]) return;
+      if (state.country === country) {
+        closeCountryMenu();
+        return;
+      }
+      state.country = country;
+      state.query = "";
+      state.page = 1;
+      state.inventoryStore = null;
+      if (!availableViews().includes(state.view)) state.view = availableViews()[0];
+      closeCountryMenu();
+      renderAll();
+      showToast(`País cambiado a ${COUNTRIES[country].label}. Consultas simuladas contra los servidores de ${COUNTRIES[country].label}.`);
+    }
+
+    function setView(view) {
+      if (!VIEWS[view] || !availableViews().includes(view)) return;
+      state.view = view;
+      state.query = "";
+      state.page = 1;
+      renderView();
+      $("#search-input").focus({ preventScroll: true });
+    }
+
+    function refreshData() {
+      const button = $("#refresh-btn");
+      const iconEl = $(".icon", button);
+      button.disabled = true;
+      iconEl.classList.add("spin");
+      window.setTimeout(() => {
+        button.disabled = false;
+        iconEl.classList.remove("spin");
+        markUpdated();
+      }, 650);
+    }
+
+    function setAutoRefresh(enabled) {
+      state.autoRefresh = enabled;
+      window.clearInterval(autoTimer);
+      const button = $("#auto-btn");
+      button.setAttribute("aria-pressed", String(enabled));
+      $("#auto-label").textContent = enabled ? "Auto: 60 s" : "Auto pausado";
+      $("#auto-icon").innerHTML = `<use href="#${enabled ? "i-pause" : "i-play"}"/>`;
+      if (enabled) {
+        autoTimer = window.setInterval(() => {
+          state.lastUpdate = Date.now();
+        }, 60000);
+      }
+      showToast(enabled ? "Actualización automática activada (cada 60 s)." : "Actualización automática pausada.");
+    }
+
+    function bindEvents() {
+      $("#country-btn").addEventListener("click", (event) => {
+        event.stopPropagation();
+        const menu = $("#country-menu");
+        const willOpen = menu.hidden;
+        menu.hidden = !willOpen;
+        $("#country-btn").setAttribute("aria-expanded", String(willOpen));
+      });
+
+      $$(".country-option").forEach((button) => {
+        button.addEventListener("click", () => setCountry(button.dataset.country));
+      });
+
+      $("#users-shortcut").addEventListener("click", () => setView("users"));
+      $("#password-btn").addEventListener("click", () => {
+        showToast("La gestión de contraseñas no forma parte de esta demo.");
+      });
+
+      $$("#tabs .tab").forEach((tab) => {
+        tab.addEventListener("click", () => setView(tab.dataset.view));
+      });
+
+      $("#search-input").addEventListener("input", (event) => {
+        state.query = event.target.value;
+        state.page = 1;
+        $("#view-content").innerHTML = state.view === "sales"
+          ? renderSales()
+          : state.view === "consumo"
+            ? renderQueue("consumo")
+            : state.view === "producer"
+              ? renderQueue("producer")
+              : state.view === "inventory"
+                ? renderInventory()
+                : renderUsers();
+      });
+
+      $("#export-btn").addEventListener("click", exportCsv);
+      $("#refresh-btn").addEventListener("click", refreshData);
+      $("#auto-btn").addEventListener("click", () => setAutoRefresh(!state.autoRefresh));
+
+      document.addEventListener("change", (event) => {
+        if (event.target.id === "inventory-store") {
+          state.inventoryStore = event.target.value;
+          state.page = 1;
+          renderView();
+        }
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".country-wrap")) closeCountryMenu();
+
+        const action = event.target.closest("[data-action]");
+        if (action) {
+          const name = action.dataset.action;
+          if (name === "go-inventory") setView("inventory");
+          if (name === "go-mexico") { setCountry("mx"); setView("users"); }
+          if (name === "clear-search") {
+            state.query = "";
+            $("#search-input").value = "";
+            renderView();
+            $("#search-input").focus();
+          }
+        }
+
+        const pageButton = event.target.closest("[data-page]");
+        if (pageButton) {
+          state.page += pageButton.dataset.page === "next" ? 1 : -1;
+          state.page = Math.max(1, state.page);
+          renderView();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeCountryMenu();
+        if (event.key === "/" && document.activeElement !== $("#search-input")) {
+          event.preventDefault();
+          $("#search-input").focus();
+        }
+      });
+    }
+
+    function init() {
+      // Parámetros opcionales para enlazar una vista concreta de la demo:
+      // demo.html?pais=mx&vista=inventory
+      const params = new URLSearchParams(window.location.search);
+      const requestedCountry = params.get("pais");
+      const requestedView = params.get("vista");
+      if (COUNTRIES[requestedCountry]) state.country = requestedCountry;
+      if (VIEWS[requestedView]) state.view = requestedView;
+      const screenshotMode = params.get("shot") === "1";
+
+      // Si el enlace pide un módulo que no existe para el país, se abre el
+      // primer módulo disponible, igual que en el sistema real.
+      if (!availableViews().includes(state.view)) state.view = availableViews()[0];
+
+      $("#year").textContent = new Date().getFullYear();
+      renderView();
+      bindEvents();
+      state.lastUpdate = Date.now();
+      tickTimer = window.setInterval(renderUpdated, 1000);
+
+      if (!screenshotMode) {
+        const stamp = new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+        window.setTimeout(() => showToast(`Demo lista · datos ficticios · ${stamp}`), 700);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
